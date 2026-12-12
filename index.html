@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice · 订阅本体（一页纸 demo）</title>
+<style>
+  :root{
+    --bg:#0f0d0b; --panel:#171310; --panel2:#1e1814;
+    --line:rgba(232,226,217,.09); --line2:rgba(232,226,217,.16);
+    --ink:#e9e3da; --dim:#9a9083; --dim2:#6d655b;
+    --ember:#d98d4f; --ember-soft:rgba(217,141,79,.13);
+    --ok:#82a87c; --no:#c1715e;
+    --mono:ui-monospace,"Cascadia Code",Consolas,"SF Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font:15px/1.72 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:-20% 0 auto 0;height:420px;pointer-events:none;
+    background:radial-gradient(60% 100% at 30% 0%,rgba(217,141,79,.13),transparent 70%);
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 30px;position:relative}
+  code{font-family:var(--mono);font-size:12.5px}
+
+  /* ---------- header ---------- */
+  header{padding:46px 0 32px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:10.5px;letter-spacing:.2em;color:var(--dim2);text-transform:uppercase}
+  .htop{display:flex;align-items:flex-end;gap:20px;margin:12px 0 4px}
+  h1{font-size:46px;font-weight:600;letter-spacing:.04em;margin:0;line-height:1.1}
+  .hmeta{margin-left:auto;text-align:right;font-size:12px;color:var(--dim);line-height:1.9}
+  .hmeta b{color:var(--ember);font-weight:500}
+  .lede{color:var(--dim);font-size:14px;max-width:620px;margin:14px 0 0}
+
+  /* ---------- sections ---------- */
+  .sec{padding:36px 0;border-bottom:1px solid var(--line)}
+  .sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+  .sec-n{font-family:var(--mono);font-size:11px;color:var(--ember);letter-spacing:.1em}
+  .sec-t{font-size:19px;font-weight:600;letter-spacing:.01em}
+  .sec-d{margin-left:auto;font-size:12.5px;color:var(--dim2)}
+
+  /* ---------- ontology cards ---------- */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:13px 15px 9px;min-width:0;
+  }
+  .card-h{display:flex;align-items:center;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .card-n{font-size:14px;font-weight:600}
+  .card-t{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--dim2);text-transform:uppercase}
+  .card-id{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ember);opacity:.9}
+  .props{list-style:none;margin:0;padding:0}
+  .props li{display:flex;justify-content:space-between;gap:10px;padding:4px 6px;border-radius:6px;font-size:13px}
+  .props .k{color:var(--dim);flex:none}
+  .props .v{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink);overflow-wrap:anywhere}
+  .props .v.hot{color:var(--ember)}
+  .flash{animation:fl 1.6s ease-out}
+  @keyframes fl{
+    0%{background:rgba(217,141,79,.30);box-shadow:inset 0 0 0 1px rgba(217,141,79,.5)}
+    100%{background:transparent;box-shadow:none}
+  }
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .link{
+    display:inline-flex;align-items:center;gap:7px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:12.5px;
+  }
+  .link i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ember)}
+
+  /* ---------- table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{
+    text-align:left;font-weight:500;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--dim2);padding:0 12px 10px 0;border-bottom:1px solid var(--line2);
+  }
+  td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child{color:var(--ink)}
+  td:nth-child(2){color:var(--dim)}
+  td:nth-child(3){font-family:var(--mono);font-size:12px;color:var(--ember);opacity:.92;white-space:nowrap}
+
+  /* ---------- controls ---------- */
+  .ctrl{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin-bottom:18px}
+  .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .grp-l{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim2);margin-right:2px}
+  .btn{
+    font:inherit;font-size:13px;background:var(--panel2);color:var(--ink);
+    border:1px solid var(--line);border-radius:9px;padding:8px 13px;cursor:pointer;
+    transition:border-color .15s,background .15s,color .15s;
+  }
+  .btn:hover{border-color:rgba(217,141,79,.55);color:#f2d8bd}
+  .btn.primary{background:rgba(217,141,79,.14);border-color:rgba(217,141,79,.42);color:#f3d3b3}
+  .btn.ghost{background:transparent;color:var(--dim)}
+  .btn:active{transform:translateY(1px)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{
+    font:inherit;font-size:12.5px;background:transparent;color:var(--dim);
+    border:0;padding:8px 12px;cursor:pointer;transition:.15s;
+  }
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--ember-soft);color:#f3d3b3}
+
+  .stat{
+    font-size:12.5px;color:var(--dim);margin:0 0 16px;padding:10px 14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  }
+  .stat b{color:var(--ink);font-family:var(--mono);font-weight:500;font-size:12px}
+  .stat span.sep{color:var(--dim2);margin:0 8px}
+
+  /* ---------- run ---------- */
+  .run{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.012);overflow:hidden}
+  .run.blocked{border-color:rgba(193,113,94,.45)}
+  .run-head{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);
+  }
+  .run-head code{color:var(--ember);font-size:13px}
+  .run-input{font-family:var(--mono);font-size:11.5px;color:var(--dim);overflow-wrap:anywhere}
+  .verdict{margin-left:auto;font-size:11px;letter-spacing:.1em;padding:3px 10px;border-radius:999px}
+  .verdict.ok{color:var(--ok);background:rgba(130,168,124,.12)}
+  .verdict.no{color:var(--no);background:rgba(193,113,94,.13)}
+  .verdict.idle{color:var(--dim2);background:rgba(255,255,255,.03)}
+  .run-grid{display:grid;grid-template-columns:1.05fr 1.1fr 1.15fr;gap:0}
+  .pane{padding:14px 16px 16px;border-right:1px solid var(--line);min-width:0}
+  .pane:last-child{border-right:0}
+  .pane h4{
+    margin:0 0 11px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--dim2);font-weight:600;
+  }
+  .placeholder{color:var(--dim2);font-size:12.5px;line-height:1.7}
+  .chk{display:flex;gap:8px;font-size:12.5px;padding:3px 0;line-height:1.6}
+  .chk .m{color:var(--ok);flex:none;font-weight:600}
+  .chk .m.no{color:var(--no)}
+  .chk em{display:block;font-style:normal;font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:1px}
+  .eff{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:12px;padding:5px 0;border-bottom:1px dashed rgba(232,226,217,.06)}
+  .eff:last-child{border-bottom:0}
+  .eff .ef{color:var(--dim);flex:none}
+  .eff .ev{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+  .eff .ev.to{color:var(--ember)}
+  .eff i{color:var(--dim2);font-style:normal}
+  .eff.dim{opacity:.4}
+
+  .lrow{display:flex;gap:9px;font-size:12.5px;padding:6px 0;border-bottom:1px solid rgba(232,226,217,.05);line-height:1.55}
+  .lrow .ld{font-family:var(--mono);font-size:11px;color:var(--dim2);flex:none;padding-top:2px}
+  .lrow .la{
+    flex:none;font-size:10px;letter-spacing:.06em;padding:1px 6px;height:17px;border-radius:4px;
+    background:rgba(255,255,255,.05);color:var(--dim);margin-top:2px;
+  }
+  .lrow .la.sys{background:rgba(193,113,94,.14);color:#d39383}
+  #logbody{max-height:196px;overflow:auto}
+
+  /* ---------- plans ---------- */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .plan{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .plan.now{border-color:rgba(217,141,79,.45);background:linear-gradient(180deg,rgba(217,141,79,.09),var(--panel))}
+  .plan-n{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .plan-n .tag{font-size:9.5px;letter-spacing:.1em;color:var(--ember);border:1px solid rgba(217,141,79,.4);border-radius:4px;padding:1px 5px}
+  .plan-p{font-family:var(--mono);font-size:24px;margin:10px 0 2px;color:var(--ink)}
+  .plan-p small{font-size:11px;color:var(--dim)}
+  .plan ul{list-style:none;margin:12px 0 0;padding:0;font-size:12.5px;color:var(--dim)}
+  .plan li{padding:3px 0}
+  .plan li::before{content:"·";color:var(--ember);margin-right:7px}
+
+  .assume{list-style:none;margin:0;padding:0;font-size:13.5px;columns:2;column-gap:36px}
+  .assume li{break-inside:avoid;padding:7px 0 7px 20px;position:relative;border-bottom:1px solid rgba(232,226,217,.06);color:var(--dim)}
+  .assume li b{color:var(--ink);font-weight:500}
+  .assume li::before{
+    content:"?";position:absolute;left:0;top:8px;font-family:var(--mono);font-size:10px;
+    color:var(--ember);border:1px solid rgba(217,141,79,.35);border-radius:3px;width:13px;height:13px;
+    line-height:11px;text-align:center;
+  }
+
+  footer{padding:26px 0 60px;font-size:12px;color:var(--dim2);display:flex;gap:16px;flex-wrap:wrap}
+  footer .dot{color:var(--ember)}
+
+  @media(max-width:900px){
+    .grid3,.plans,.run-grid{grid-template-columns:1fr}
+    .pane{border-right:0;border-bottom:1px solid var(--line)}
+    .pane:last-child{border-bottom:0}
+    .assume{columns:1}
+    h1{font-size:34px}
+    .hmeta{display:none}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    body::before{display:none}
+    .ctrl,.seg{display:none}
+    .card,.plan,.run,.stat{background:#fff;border-color:#ccc}
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="kicker">Voice · Subscription Ontology</div>
+  <div class="htop">
+    <h1>留灯</h1>
+    <div class="hmeta">
+      <div>先把东西说清楚，再说怎么收钱</div>
+      <div><b>六个对象 · 五条链接 · 六个动作</b></div>
+    </div>
+  </div>
+  <p class="lede">说多少都行，东西存得下，还能带走。下面是这套订阅的本体：什么东西存在、它们怎么连、能对它们做什么，以及每个动作在什么条件下会被拦下来。</p>
+</header>
+
+<section class="sec wrap">
+  <div class="sec-h">
+    <span class="sec-n">01</span>
+    <span class="sec-t">本体</span>
+    <span class="sec-d">左边是类型，右边括号里是这一条实例</span>
+  </div>
+  <div class="grid3" id="onto"></div>
+  <div class="links">
+    <span class="link"><b>用户</b><i>has</i><b>订阅</b></span>
+    <span class="link"><b>订阅</b><i>basedOn</i><b>套餐</b></span>
+    <span class="link"><b>订阅</b><i>grants</i><b>权益</b></span>
+    <span class="link"><b>订阅</b><i>settledBy</i><b>支付</b></span>
+    <span class="link"><b>权益</b><i>consumedBy</i><b>倾诉</b></span>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <div class="sec-h">
+    <span class="sec-n">02</span>
+    <span class="sec-t">术语对照</span>
+    <span class="sec-d">同一件事的三种说法</span>
+  </div>
+  <table>
+    <thead><tr><th>图里的东西</th><th>本体里的角色</th><th>Palantir 术语</th></tr></thead>
+    <tbody>
+      <tr><td>用户、订阅、套餐、权益、支付、倾诉</td><td>有哪几类东西</td><td>Object Type 对象类型</td></tr>
+      <tr><td>id、价格、剩余次数、到期日、处置方式</td><td>每类东西有什么特征</td><td>Property 属性</td></tr>
+      <tr><td>has / basedOn / grants / settledBy / consumedBy</td><td>它们之间怎么连</td><td>Link Type 链接类型</td></tr>
+      <tr><td>U-1024、S-3301、P-M、V-119</td><td>具体的那一个</td><td>Object 对象（实例）</td></tr>
+      <tr><td>开通、说一次、带走、退订、退款</td><td>能对它做什么</td><td>Action Type 动作类型</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec wrap">
+  <div class="sec-h">
+    <span class="sec-n">03</span>
+    <span class="sec-t">动作</span>
+    <span class="sec-d">每个动作都有 Input / Precondition / Effect / Log</span>
+  </div>
+
+  <div class="ctrl">
+    <div class="grp">
+      <span class="grp-l">Action</span>
+      <button class="btn primary" data-act="upgrade" data-arg="P-M">开通 · 月付 ¥12</button>
+      <button class="btn" data-act="upgrade" data-arg="P-Y">开通 · 年付 ¥99</button>
+      <button class="btn" data-act="consume">说一次</button>
+      <button class="btn" data-act="take">带走这月的</button>
+      <button class="btn" data-act="cancel">退订</button>
+      <button class="btn" data-act="refund">退款</button>
+    </div>
+    <div class="grp">
+      <span class="grp-l">处置</span>
+      <div class="seg" id="howSel">
+        <button class="on" data-how="烧掉">烧掉</button>
+        <button data-how="揉掉">揉掉</button>
+        <button data-how="收进抽屉">收进抽屉</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="grp-l">时间</span>
+      <button class="btn ghost" data-act="advance" data-arg="1">+1 天</button>
+      <button class="btn ghost" data-act="advance" data-arg="30">+30 天</button>
+      <button class="btn ghost" data-act="reset">重置</button>
+    </div>
+  </div>
+
+  <div class="stat" id="stat"></div>
+
+  <div class="run" id="run">
+    <div class="run-head">
+      <code id="runName">等待动作</code>
+      <span class="run-input" id="runInput"></span>
+      <span class="verdict idle" id="runVerdict">未执行</span>
+    </div>
+    <div class="run-grid">
+      <div class="pane">
+        <h4>Precondition 前置条件</h4>
+        <div id="chk"><div class="placeholder">点上面任何一个动作，这里列出它要过的每一道门。</div></div>
+      </div>
+      <div class="pane">
+        <h4>Effect 变更</h4>
+        <div id="eff"><div class="placeholder">执行之后属性从什么变成什么。</div></div>
+      </div>
+      <div class="pane">
+        <h4>Log 记录</h4>
+        <div id="logbody"><div class="placeholder">还没有记录。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <div class="sec-h">
+    <span class="sec-n">04</span>
+    <span class="sec-t">套餐与定价</span>
+    <span class="sec-d">价格全部是我假设的</span>
+  </div>
+  <div class="plans" id="plans"></div>
+  <p class="lede" style="margin-top:18px">定价只在「套餐」这一个对象里改。价格、额度、权益怎么配都行，上面六个动作一行不用动。</p>
+</section>
+
+<section class="sec wrap">
+  <div class="sec-h">
+    <span class="sec-n">05</span>
+    <span class="sec-t">我假设了什么</span>
+    <span class="sec-d">都在这，你说改哪个我改</span>
+  </div>
+  <ul class="assume">
+    <li><b>定价</b>：月付 ¥12、年付 ¥99（合每月 8.25）。免费版不卖广告，只做能力上限。</li>
+    <li><b>免费额度</b>：每天 3 次倾诉、抽屉存 10 条。今天已说 1 次，所以起始剩 2 次。</li>
+    <li><b>付费权益</b>：倾诉不限次、抽屉 200 条、每月可「带走一次」（把抽屉导成一封信）。年付年底多一封纸信。</li>
+    <li><b>不卖的功能</b>：三种处置方式（烧、揉、收）免费版全给，不拿它做付费墙。</li>
+    <li><b>自动续费</b>：开通即开，默认不弹二次确认。退订只关续费，用到到期日为止，当期的钱不退。</li>
+    <li><b>退款窗口</b>：支付后 7 天内，且这一期说过的次数 ≤ 3，才给退。</li>
+    <li><b>额度重置</b>：免费按天（零点），付费按订阅周期。续费成功额度直接换新。</li>
+    <li><b>支付渠道</b>：只有微信支付一种，演示里一律当作支付成功。</li>
+    <li><b>失败路径</b>：额度用完、抽屉存满、重复开通同一套餐、7 天后再退款，都会被前置条件拦下。</li>
+    <li><b>还有没做的</b>：7 天试用、学生价、到期前提醒、优惠码。都不动动作，只加对象或属性。</li>
+  </ul>
+</section>
+
+<section class="sec wrap">
+  <div class="sec-h">
+    <span class="sec-n">06</span>
+    <span class="sec-t">后面能加什么</span>
+    <span class="sec-d">先别加，知道往哪儿长就行</span>
+  </div>
+  <p class="lede" style="max-width:760px">
+    试用期是一个新动作 <code>start_trial</code>，前置条件里加一句「这个用户没试用过」。到期提醒是订阅上的一个时间属性加一个系统动作。收入看板不用另建表，订阅和支付两张对象表就能算出每月经常性收入。真要做客服补偿，也是加一个动作，不是去后台改数据——改数据不进日志，补出来的账对不上。
+  </p>
+</section>
+
+<footer class="wrap">
+  <span><span class="dot">·</span> 这份是独立的单页 demo，没有进 voice-web 仓库</span>
+  <span><span class="dot">·</span> 2026-12-12</span>
+</footer>
+
+<script>
+/* ============================================================
+   数据层：三个套餐。改这里就是改定价，动作不用动。
+   ============================================================ */
+const P = {
+  'P-FREE': {id:'P-FREE', name:'免费',       price:0,  cycle:null, times:3,  drawer:10,  take:0, tag:'不花钱'},
+  'P-M':    {id:'P-M',    name:'留灯 · 月付', price:12, cycle:'月', times:-1, drawer:200, take:1, tag:'按月'},
+  'P-Y':    {id:'P-Y',    name:'留灯 · 年付', price:99, cycle:'年', times:-1, drawer:200, take:1, tag:'按年'}
+};
+
+const pad = n => String(n).padStart(2,'0');
+const d2  = iso => iso ? iso.slice(5) : '—';
+const dFull = iso => iso || '—';
+function addDays(iso,n){
+  const t = new Date(iso+'T00:00:00'); t.setDate(t.getDate()+n);
+  return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+}
+function addCycle(iso,c){
+  const t = new Date(iso+'T00:00:00');
+  if(c==='年') t.setFullYear(t.getFullYear()+1); else t.setMonth(t.getMonth()+1);
+  return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+}
+function daysBetween(a,b){
+  return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000);
+}
+
+/* ============================================================
+   状态层：这些就是本体的实例
+   ============================================================ */
+function fresh(){
+  return {
+    today:'2026-12-12',
+    user:{id:'U-1024', nick:'林小满', city:'杭州', joined:'2026-11-08', status:'正常'},
+    sub:{id:'S-3301', planId:'P-FREE', status:'生效', started:'2026-11-08', expires:null, autoRenew:false},
+    ent:{id:'E-5501', left:2, drawerMax:10, takeaway:0},
+    says:[
+      {id:'V-114', at:'2026-12-08', sec:52, how:'收进抽屉'},
+      {id:'V-115', at:'2026-12-09', sec:18, how:'烧掉'},
+      {id:'V-116', at:'2026-12-10', sec:46, how:'收进抽屉'},
+      {id:'V-117', at:'2026-12-11', sec:27, how:'收进抽屉'},
+      {id:'V-118', at:'2026-12-11', sec:63, how:'收进抽屉'},
+      {id:'V-119', at:'2026-12-12', sec:31, how:'烧掉'}
+    ],
+    spent:0,
+    pays:[],
+    logs:[],
+    flash:{}
+  };
+}
+let st = fresh();
+let how = '烧掉';
+let flashTimer = null;
+
+const drawerCount = () => st.says.filter(x => x.how === '收进抽屉').length;
+const todayCount  = () => st.says.filter(x => x.at === st.today).length;
+const leftTxt = v => v === -1 ? '不限' : String(v);
+
+/* ============================================================
+   渲染
+   ============================================================ */
+const $ = s => document.querySelector(s);
+
+function row(k, v, f, hot){
+  return '<li class="'+(f?'flash':'')+'"><span class="k">'+k+'</span><span class="v'+(hot?' hot':'')+'">'+v+'</span></li>';
+}
+function card(name, term, id, rows){
+  return '<article class="card"><div class="card-h">'
+    + '<span class="card-n">'+name+'</span>'
+    + '<span class="card-t">'+term+'</span>'
+    + '<code class="card-id">'+id+'</code></div>'
+    + '<ul class="props">'+rows.join('')+'</ul></article>';
+}
+
+function renderObjects(){
+  const p  = P[st.sub.planId];
+  const u  = st.user;
+  const dr = drawerCount();
+  const lastPay = st.pays.length ? st.pays[st.pays.length-1] : null;
+  const paidSum = st.pays.filter(x => x.status === '成功').reduce((a,b) => a+b.amount, 0);
+  const longest = st.says.length ? Math.max.apply(null, st.says.map(x => x.sec)) : 0;
+
+  const html = [
+    card('用户','Object Type','U-1024',[
+      row('昵称', u.nick),
+      row('城市', u.city),
+      row('注册', u.joined),
+      row('状态', u.status)
+    ]),
+    card('订阅','Object Type','S-3301',[
+      row('套餐', p.name, st.flash['sub.plan'], st.sub.planId !== 'P-FREE'),
+      row('状态', st.sub.status),
+      row('到期日', dFull(st.sub.expires), st.flash['sub.exp']),
+      row('自动续费', st.sub.autoRenew ? '开' : '关', st.flash['sub.auto'])
+    ]),
+    card('权益','Object Type','E-5501',[
+      row('剩余次数', leftTxt(st.ent.left), st.flash['ent.left'], true),
+      row('抽屉已存', dr + ' / ' + st.ent.drawerMax, st.flash['ent.drawer']),
+      row('本月可带走', String(st.ent.takeaway), st.flash['ent.take'])
+    ]),
+    card('套餐','Object Type','P-M',[
+      row('当前', p.name),
+      row('在售', '3 个'),
+      row('免费', '¥0 · 3 次/天'),
+      row('月付', '¥12 · 不限'),
+      row('年付', '¥99 · 不限')
+    ]),
+    card('支付','Object Type', lastPay ? lastPay.id : 'PAY-—',[
+      row('最近', lastPay ? d2(lastPay.at)+' ¥'+lastPay.amount+' '+lastPay.status : '—'),
+      row('渠道', lastPay ? lastPay.ch : '—'),
+      row('累计已付', '¥'+paidSum)
+    ]),
+    card('倾诉','Object Type','V-119',[
+      row('今天已说', String(todayCount())),
+      row('抽屉里', dr + ' 条'),
+      row('最长一条', longest + ' 秒'),
+      row('本期消耗', String(st.spent))
+    ])
+  ].join('');
+  $('#onto').innerHTML = html;
+}
+
+function renderStat(){
+  const p = P[st.sub.planId];
+  $('#stat').innerHTML =
+      '今天还能说 <b>'+leftTxt(st.ent.left)+'</b> 次'
+    + '<span class="sep">/</span>抽屉 <b>'+drawerCount()+'/'+st.ent.drawerMax+'</b>'
+    + '<span class="sep">/</span>订阅 <b>'+p.name+'</b>'
+    + '<span class="sep">/</span>到期 <b>'+dFull(st.sub.expires)+'</b>'
+    + '<span class="sep">/</span>今天 <b>'+st.today+'</b>';
+}
+
+function renderLog(){
+  const box = $('#logbody');
+  if(!st.logs.length){
+    box.innerHTML = '<div class="placeholder">还没有记录。每个动作都会在这留一行：谁、什么时候、把什么从什么改成了什么。</div>';
+    return;
+  }
+  box.innerHTML = st.logs.map(l =>
+    '<div class="lrow"><span class="ld">'+d2(l.d)+'</span>'
+    + '<span class="la'+(l.actor==='系统'?' sys':'')+'">'+l.actor+'</span>'
+    + '<span class="lt">'+l.text+'</span></div>'
+  ).join('');
+}
+
+function render(){ renderObjects(); renderStat(); renderLog(); }
+
+function flash(keys){
+  keys.forEach(k => st.flash[k] = true);
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(function(){
+    st.flash = {};
+    renderObjects();
+  }, 1700);
+}
+
+function addLog(text, actor){
+  st.logs.unshift({d:st.today, actor:actor||'本人', text:text});
+}
+
+/* ============================================================
+   动作规格：每个动作先算 checks 和 effects，全部通过才 apply
+   ============================================================ */
+function upgradeSpec(planId){
+  const p = P[planId], cur = P[st.sub.planId];
+  const same = st.sub.planId === planId;
+  const newExp = addCycle(st.today, p.cycle);
+  return {
+    name:'upgrade(user, plan)', input:'user(U-1024), plan('+planId+')',
+    checks:[
+      {k:'user.状态 = 正常', pass: st.user.status === '正常', d: st.user.status},
+      {k:'plan.在售 = true', pass:true, d: p.id+' · ¥'+p.price},
+      {k:'plan ≠ sub.当前套餐', pass: !same, d: same ? '当前就是 '+cur.name : '当前 '+cur.name},
+      {k:'支付成功（模拟）', pass:true, d:'微信支付'}
+    ],
+    effects:[
+      ['订阅.套餐', cur.name, p.name],
+      ['订阅.到期日', dFull(st.sub.expires), dFull(newExp)],
+      ['订阅.自动续费', st.sub.autoRenew ? '开' : '关', '开'],
+      ['权益.剩余次数', leftTxt(st.ent.left), leftTxt(p.times)],
+      ['权益.抽屉上限', String(st.ent.drawerMax), String(p.drawer)],
+      ['权益.本月可带走', String(st.ent.takeaway), String(p.take)],
+      ['支付', '—', '新增 ¥'+p.price+' · 成功']
+    ],
+    log:'开通 '+p.name+'，收 ¥'+p.price+'，到期 '+newExp,
+    apply:function(){
+      st.sub.planId = planId;
+      st.sub.status = '生效';
+      st.sub.started = st.today;
+      st.sub.expires = newExp;
+      st.sub.autoRenew = true;
+      st.ent.left = p.times;
+      st.ent.drawerMax = p.drawer;
+      st.ent.takeaway = p.take;
+      st.spent = 0;
+      st.pays.push({id:'PAY-'+(8840+st.pays.length), amount:p.price, at:st.today, ch:'微信支付', status:'成功', planId:planId});
+      flash(['sub.plan','sub.exp','sub.auto','ent.left','ent.drawer','ent.take']);
+    }
+  };
+}
+
+function consumeSpec(howTo){
+  const p = P[st.sub.planId];
+  const unlimited = p.times === -1;
+  const dr = drawerCount();
+  const willDrawer = howTo === '收进抽屉';
+  return {
+    name:'consume(user, 倾诉)', input:'user(U-1024), 倾诉('+howTo+')',
+    checks:[
+      {k:'subscription.状态 = 生效', pass: st.sub.status === '生效', d: st.sub.status},
+      {k:'entitlement.剩余次数 > 0', pass: unlimited || st.ent.left > 0, d: unlimited ? '不限' : String(st.ent.left)},
+      {k:'entitlement.抽屉已存 < 上限（仅收进抽屉时）', pass: !willDrawer || dr < st.ent.drawerMax, d: dr+' / '+st.ent.drawerMax}
+    ],
+    effects:[
+      ['倾诉', '—', '新增一条 · '+howTo],
+      ['权益.剩余次数', leftTxt(st.ent.left), unlimited ? '不限（本次不扣）' : String(Math.max(0, st.ent.left-1))],
+      ['权益.抽屉已存', String(dr), willDrawer ? String(dr+1) : String(dr)],
+      ['倾诉.本期消耗', String(st.spent), String(st.spent+1)]
+    ],
+    log:'说了 '+howTo+' · 剩余 '+(unlimited ? '不限' : String(Math.max(0, st.ent.left-1))),
+    apply:function(){
+      if(!unlimited) st.ent.left = Math.max(0, st.ent.left-1);
+      st.says.push({id:'V-'+(120+st.says.length), at:st.today, sec:20+Math.floor(Math.random()*40), how:howTo});
+      st.spent++;
+      flash(['ent.left','ent.drawer']);
+    }
+  };
+}
+
+function takeSpec(){
+  const dr = drawerCount();
+  return {
+    name:'export(user, 抽屉)', input:'user(U-1024), 抽屉(本月)',
+    checks:[
+      {k:'entitlement.本月可带走 > 0', pass: st.ent.takeaway > 0, d: String(st.ent.takeaway)},
+      {k:'entitlement.抽屉已存 > 0', pass: dr > 0, d: String(dr)}
+    ],
+    effects:[
+      ['权益.本月可带走', String(st.ent.takeaway), String(Math.max(0, st.ent.takeaway-1))],
+      ['文件', '—', '生成 12 月记录 · '+dr+' 条']
+    ],
+    log:'带走 12 月记录 '+dr+' 条，导成一封信',
+    apply:function(){
+      st.ent.takeaway = Math.max(0, st.ent.takeaway-1);
+      flash(['ent.take']);
+    }
+  };
+}
+
+function cancelSpec(){
+  return {
+    name:'cancel(subscription)', input:'subscription(S-3301)',
+    checks:[
+      {k:'sub.套餐 ≠ 免费', pass: st.sub.planId !== 'P-FREE', d: P[st.sub.planId].name},
+      {k:'sub.状态 = 生效', pass: st.sub.status === '生效', d: st.sub.status},
+      {k:'sub.自动续费 = 开', pass: st.sub.autoRenew, d: st.sub.autoRenew ? '开' : '已经是关的'},
+      {k:'操作人 = 订阅本人', pass:true, d:'U-1024'}
+    ],
+    effects:[
+      ['订阅.自动续费', st.sub.autoRenew ? '开' : '关', '关'],
+      ['订阅.套餐', P[st.sub.planId].name, P[st.sub.planId].name + '（不变）'],
+      ['订阅.到期日', dFull(st.sub.expires), dFull(st.sub.expires) + '（不变）'],
+      ['权益', '不变', '用到期末为止']
+    ],
+    log:'退订 · 不再续费，可用到 '+dFull(st.sub.expires),
+    apply:function(){
+      st.sub.autoRenew = false;
+      flash(['sub.auto']);
+    }
+  };
+}
+
+function refundSpec(){
+  const paid = st.pays.filter(x => x.status === '成功');
+  const last = paid.length ? paid[paid.length-1] : null;
+  const age = last ? daysBetween(last.at, st.today) : null;
+  return {
+    name:'refund(payment)', input:'payment('+(last ? last.id : '无')+')',
+    checks:[
+      {k:'payment.状态 = 成功', pass: !!last, d: last ? last.id+' ¥'+last.amount+' · '+last.status : '没有成功支付'},
+      {k:'距支付 ≤ 7 天', pass: last ? age <= 7 : false, d: last ? age+' 天' : '—'},
+      {k:'本期消耗 ≤ 3 次', pass: st.spent <= 3, d: String(st.spent)+' 次'}
+    ],
+    effects:[
+      ['支付.状态', '成功', '已退'],
+      ['订阅.套餐', P[st.sub.planId].name, '免费'],
+      ['订阅.自动续费', st.sub.autoRenew ? '开' : '关', '关'],
+      ['权益', leftTxt(st.ent.left)+' 次', '3 次 / 抽屉 10']
+    ],
+    log:'退款 ¥'+(last ? last.amount : 0)+' · 订阅退回免费',
+    apply:function(){
+      if(last) last.status = '已退';
+      st.sub.planId = 'P-FREE';
+      st.sub.status = '生效';
+      st.sub.expires = null;
+      st.sub.autoRenew = false;
+      st.ent.left = P['P-FREE'].times;
+      st.ent.drawerMax = P['P-FREE'].drawer;
+      st.ent.takeaway = 0;
+      st.spent = 0;
+      flash(['sub.plan','sub.exp','sub.auto','ent.left','ent.drawer','ent.take']);
+    }
+  };
+}
+
+/* ============================================================
+   执行：先全部校验，通过才改，改完写日志
+   ============================================================ */
+function execute(spec){
+  const ok = spec.checks.every(c => c.pass);
+  $('#runName').textContent = spec.name;
+  $('#runInput').textContent = 'Input: ' + spec.input;
+  const v = $('#runVerdict');
+  v.className = 'verdict ' + (ok ? 'ok' : 'no');
+  v.textContent = ok ? '执行' : '被拦下';
+  $('#run').className = 'run' + (ok ? '' : ' blocked');
+
+  $('#chk').innerHTML = spec.checks.map(c =>
+    '<div class="chk"><span class="m'+(c.pass?'':' no')+'">'+(c.pass?'✓':'✗')+'</span>'
+    + '<span><code>'+c.k+'</code><em>'+c.d+'</em></span></div>'
+  ).join('');
+
+  $('#eff').innerHTML = spec.effects.map(e =>
+    '<div class="eff'+(ok?'':' dim')+'"><span class="ef">'+e[0]+'</span>'
+    + '<span class="ev">'+e[1]+'</span><i>→</i><span class="ev to">'+e[2]+'</span></div>'
+  ).join('');
+
+  if(ok){
+    spec.apply();
+    addLog(spec.log, '本人');
+  }else{
+    const bad = spec.checks.filter(c => !c.pass).map(c => c.k)[0];
+    addLog('拦下 · '+spec.name+' · 没有通过「'+bad+'」', '系统');
+  }
+  render();
+}
+
+/* ============================================================
+   时间与自动续费
+   ============================================================ */
+function settle(){
+  const p = P[st.sub.planId];
+  if(st.sub.planId === 'P-FREE') return;
+  let guard = 0;
+  while(st.sub.expires && st.today > st.sub.expires && guard < 24){
+    guard++;
+    if(st.sub.autoRenew){
+      const next = addCycle(st.sub.expires, p.cycle);
+      st.pays.push({id:'PAY-'+(8840+st.pays.length), amount:p.price, at:st.sub.expires, ch:'微信支付', status:'成功', planId:st.sub.planId});
+      addLog('自动续费 '+p.name+' · ¥'+p.price+' · 到期 '+next, '系统');
+      st.sub.expires = next;
+      st.ent.left = p.times;
+      st.spent = 0;
+    }else{
+      st.sub.planId = 'P-FREE';
+      st.sub.status = '生效';
+      st.sub.expires = null;
+      st.sub.autoRenew = false;
+      st.ent.left = P['P-FREE'].times;
+      st.ent.drawerMax = P['P-FREE'].drawer;
+      st.ent.takeaway = 0;
+      addLog('订阅到期未续，退回免费 · 抽屉超出的部分需处置', '系统');
+      break;
+    }
+  }
+}
+
+function advance(n){
+  const before = st.today;
+  st.today = addDays(st.today, n);
+  if(st.sub.planId === 'P-FREE'){
+    st.ent.left = P['P-FREE'].times;
+  }
+  addLog('时间推进 '+n+' 天 · '+d2(before)+' → '+d2(st.today), '系统');
+  settle();
+  renderPlans();
+  render();
+}
+
+/* ============================================================
+   套餐卡片
+   ============================================================ */
+function renderPlans(){
+  const list = [
+    {p:P['P-FREE'], tag:'现在的', now: st.sub.planId === 'P-FREE', feats:['每天 3 次倾诉','抽屉 10 条','三种处置都有','不能带走']},
+    {p:P['P-M'],    tag:'',       now: st.sub.planId === 'P-M',    feats:['倾诉不限次','抽屉 200 条','每月带走一次']},
+    {p:P['P-Y'],    tag:'省 45',  now: st.sub.planId === 'P-Y',    feats:['月付的全部','合每月 8.25','年末一封纸信']}
+  ];
+  $('#plans').innerHTML = list.map(function(x){
+    const price = x.p.price === 0 ? '¥0' : '¥'+x.p.price;
+    const per = x.p.cycle ? '<small> /'+x.p.cycle+'</small>' : '<small> 永久</small>';
+    return '<div class="plan'+(x.now?' now':'')+'">'
+      + '<div class="plan-n">'+x.p.name+(x.tag?'<span class="tag">'+x.tag+'</span>':'')+'</div>'
+      + '<div class="plan-p">'+price+per+'</div>'
+      + '<ul>'+x.feats.map(f => '<li>'+f+'</li>').join('')+'</ul></div>';
+  }).join('');
+}
+
+/* ============================================================
+   绑定
+   ============================================================ */
+document.addEventListener('click', function(e){
+  const b = e.target.closest('button');
+  if(!b) return;
+
+  if(b.dataset.how){
+    how = b.dataset.how;
+    Array.prototype.forEach.call($('#howSel').children, function(x){
+      x.classList.toggle('on', x.dataset.how === how);
+    });
+    return;
+  }
+  const act = b.dataset.act;
+  if(!act) return;
+
+  if(act === 'upgrade')  return execute(upgradeSpec(b.dataset.arg));
+  if(act === 'consume')  return execute(consumeSpec(how));
+  if(act === 'take')     return execute(takeSpec());
+  if(act === 'cancel')   return execute(cancelSpec());
+  if(act === 'refund')   return execute(refundSpec());
+  if(act === 'advance')  return advance(Number(b.dataset.arg));
+  if(act === 'reset'){
+    st = fresh(); how = '烧掉';
+    Array.prototype.forEach.call($('#howSel').children, function(x){
+      x.classList.toggle('on', x.dataset.how === '烧掉');
+    });
+    $('#runName').textContent = '等待动作';
+    $('#runInput').textContent = '';
+    const v = $('#runVerdict'); v.className = 'verdict idle'; v.textContent = '未执行';
+    $('#run').className = 'run';
+    $('#chk').innerHTML = '<div class="placeholder">点上面任何一个动作，这里列出它要过的每一道门。</div>';
+    $('#eff').innerHTML = '<div class="placeholder">执行之后属性从什么变成什么。</div>';
+    renderPlans();
+    return render();
+  }
+});
+
+/* 初始化 */
+render();
+renderPlans();
+</script>
+</body>
+</html>
